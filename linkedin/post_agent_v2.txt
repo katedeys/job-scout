@@ -7,7 +7,7 @@ POST:
 
 Last week I posted that payments work outside fintech rarely says "payments": 17 roles that own money, risk or integrations, and 0 with the word in the title.
 
-People asked how I even found those 17. Here is the honest answer: I didn't read job boards. My agent did.
+So how do you even find those 17? Honest answer: I didn't read job boards. My agent did.
 
 I treated my job search as a matching product with one user (me) and one metric: interviews per hour spent. With Claude Code I built an agent that runs every day:
 
