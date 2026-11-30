@@ -1,0 +1,32 @@
+HEADLINE (≤220 знаков):
+Payments Product Lead · Orchestration, PSPs & new markets (40+ countries) · AI-native: I build my own agents · Open to relocation: Germany, Austria
+
+---
+
+POST:
+
+A month ago I posted that payments work outside fintech rarely says "payments": 17 roles that own money, risk or integrations, and 0 with the word in the title.
+
+People asked how I even found those 17. Here is the honest answer: I didn't read job boards. My agent did.
+
+I treated my job search as a matching product with one user (me) and one metric: interviews per hour spent. With Claude Code I built an agent that runs every day:
+
+→ collects postings from ~200 company career sites on 9 ATS, plus LinkedIn alerts and Telegram channels
+→ cheap rules first: wrong title family, a country I can't work from, a language I don't speak, two levels too junior
+→ only then the LLM: a fit score from 1 to 10, with a reason and the main risk
+→ tailored CV and letter drafts for the top matches
+→ one short Telegram digest and a tracker from "new" to "offer"
+
+The funnel so far: ~14,000 postings → ~280 shortlisted → 40+ applications → interviews and an offer.
+
+Three product lessons:
+
+1. A score without a reason is useless. I trust a 7 with "domain fit, but on-site in Munich" more than a silent 9.
+
+2. Feedback should change rules, not just the list. When the same rejection reason shows up three times, it becomes a filter, and every next digest gets cleaner.
+
+3. Design for the human, not the pipeline. When I was close to burnout, the agent got a "support mode": top matches only, twice a week. Volume is a product decision.
+
+What I never automated: deciding where to apply, the final words of every letter, and talking to people. Those got the replies.
+
+What's one part of your work you'd happily give to an agent, and one you never would?
