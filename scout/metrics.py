@@ -94,6 +94,83 @@ scoring = {
     "undecided_backlog": sum(j["status"] == "new" for j in scored),
 }
 
+# ---------- 1b. Ranking metrics, recsys-style ----------
+# Each day's batch is a ranked list (by Claude score). Graded relevance comes
+# from what she did and what happened next. Undecided ("new") items are left out.
+import math
+REL = {"skipped": 0, "applied": 1, "rejected": 1, "replied": 2, "interview": 3, "offer": 4}
+BOT = {"ATS fetcher", "LinkedIn alert", "Telegram channels", "job boards", "web / other"}
+
+def dcg(rels):
+    return sum((2 ** r - 1) / math.log2(i + 2) for i, r in enumerate(rels))
+
+days = defaultdict(list)
+for j in scored:
+    if j["channel"] in BOT and j["status"] in REL and j.get("added"):
+        days[j["added"][:10]].append(j)
+
+per_day = []
+for day, rows in sorted(days.items()):
+    rows.sort(key=lambda j: -j["score"])
+    rels = [REL[j["status"]] for j in rows]
+    pos = sum(r > 0 for r in rels)
+    rec = {"date": day, "n": len(rows), "relevant": pos}
+    for k in (3, 5):
+        ideal = dcg(sorted(rels, reverse=True)[:k])
+        rec[f"ndcg@{k}"] = round(dcg(rels[:k]) / ideal, 3) if ideal else None
+        rec[f"recall@{k}"] = round(sum(r > 0 for r in rels[:k]) / pos, 3) if pos else None
+        top = rows[:k]
+        rec[f"diversity@{k}"] = round(len({j["company"] for j in top}) / len(top), 3)
+        rec[f"tracks@{k}"] = len({j.get("track") for j in top})
+    per_day.append(rec)
+
+def mean(key, rows):
+    v = [r[key] for r in rows if r.get(key) is not None]
+    return round(sum(v) / len(v), 3) if v else None
+
+weeks = defaultdict(list)
+for r in per_day:
+    y, w, _ = __import__("datetime").date.fromisoformat(r["date"]).isocalendar()
+    weeks[f"{y}-W{w:02d}"].append(r)
+
+ranking = {
+    "days": len(per_day),
+    "days_with_relevant": sum(r["relevant"] > 0 for r in per_day),
+    "mean": {k: mean(k, per_day) for k in
+             ("ndcg@3", "ndcg@5", "recall@3", "recall@5", "diversity@5")},
+    # cold start: how ranking quality moves as preferences get encoded
+    "by_week": {w: {"lists": len(rs), "items": sum(r["n"] for r in rs),
+                    "relevant": sum(r["relevant"] for r in rs),
+                    "ndcg@5": mean("ndcg@5", rs), "recall@5": mean("recall@5", rs)}
+                for w, rs in sorted(weeks.items())},
+    "per_day": per_day,
+}
+
+# Offline → online: does the score predict employer response, not just her click?
+resp_by_score = defaultdict(lambda: [0, 0])
+for j in scored:
+    if j["status"] in APPLIED:
+        resp_by_score[int(j["score"])][1] += 1
+        resp_by_score[int(j["score"])][0] += j["status"] in RESPONDED
+offline_online = {s: {"applied": t, "responded": r} for s, (r, t) in sorted(resp_by_score.items())}
+
+# ---------- 1c. Retrieval coverage ----------
+# Roles she applied to that the agent did NOT surface: was the company even in the catalog?
+catalog = set()
+for line in (Path(__file__).parent / "companies.tsv").read_text().splitlines():
+    if line and not line.startswith("#"):
+        catalog.add(line.split("\t")[1].strip().lower())
+external = [j for j in jobs if j["channel"] in {"self-applied (mail import)", "recruiter / inbound"}
+            and j["status"] in APPLIED]
+in_cat = [j for j in external if (j.get("company") or "").strip().lower() in catalog]
+coverage = {
+    "external_applied": len(external),
+    "company_in_catalog": len(in_cat),
+    "catalog_coverage": round(len(in_cat) / len(external), 3) if external else None,
+    "missed_although_in_catalog": sorted({j["company"] for j in in_cat}),
+    "catalog_size": len(catalog),
+}
+
 # ---------- 2. Outcome funnel by channel ----------
 funnel = {}
 for ch in sorted({j["channel"] for j in jobs}):
@@ -143,6 +220,9 @@ out = {
     "generated_from": str(jobs_dir),
     "totals": {"jobs": len(jobs), "status": dict(status_counts)},
     "scoring_eval": scoring,
+    "ranking": ranking,
+    "offline_online": offline_online,
+    "retrieval_coverage": coverage,
     "funnel_by_channel": funnel,
     "by_track": by_track,
     "runs": runs,
@@ -151,6 +231,8 @@ out = {
                            for j in jobs if j["status"] in POSITIVE],
 }
 out_path.write_text(json.dumps(out, ensure_ascii=False, indent=1))
-print(json.dumps({k: out[k] for k in ("totals", "scoring_eval", "funnel_by_channel", "data_quality",
-                                      "pipeline_positives")}, ensure_ascii=False, indent=1))
+show = {k: out[k] for k in ("offline_online", "retrieval_coverage", "data_quality")}
+show["ranking"] = {k: v for k, v in ranking.items() if k != "per_day"}
+show["auc"] = {k: scoring[k]["auc"] for k in ("all_decided", "explicit_only")}
+print(json.dumps(show, ensure_ascii=False, indent=1))
 print("runs:", len(runs), "→", out_path)
