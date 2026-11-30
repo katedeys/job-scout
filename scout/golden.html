@@ -1,0 +1,195 @@
+<title>Golden Set Labeling</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one narrow column of listing cards, sticky progress header; the label scale is the only colored thing. */
+:root {
+  --bg: #f3f4f7; --surface: #ffffff; --fg: #1b2030; --muted: #616a80; --line: #dde1ea;
+  --accent: #3949c7; --accent-fg: #ffffff;
+  --r0: #c2413a; --r1: #b9821b; --r2: #2f8f5b; --r3: #1f6fd1;
+  --font-body: "Golos Text", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #12141b; --surface: #1b1e28; --fg: #e7e9f0; --muted: #9aa2b6; --line: #2c3040;
+  --accent: #8d9bff; --accent-fg: #12141b;
+  --r0: #f0766e; --r1: #e6b453; --r2: #5fc98d; --r3: #6aa8ff; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #12141b; --surface: #1b1e28; --fg: #e7e9f0; --muted: #9aa2b6; --line: #2c3040;
+  --accent: #8d9bff; --accent-fg: #12141b;
+  --r0: #f0766e; --r1: #e6b453; --r2: #5fc98d; --r3: #6aa8ff; color-scheme: dark }
+
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.45;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 48px; }
+.wrap { max-width: 720px; margin: 0 auto; display: grid; gap: 14px; }
+header { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 2; background: var(--bg); padding-block: 18px 12px; border-bottom: 1px solid var(--line); display: grid; gap: 10px; }
+h1 { font-size: 22px; margin: 0; font-weight: 700; text-wrap: balance; }
+.sub { color: var(--muted); margin: 0; font-size: 14px; max-width: 62ch; }
+.bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+.bar > i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s; }
+.row { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: space-between; }
+.count { font-family: var(--font-mono); font-size: 13px; font-variant-numeric: tabular-nums; color: var(--muted); }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { font: inherit; font-size: 13px; padding: 5px 12px; border: 0; background: var(--surface); color: var(--fg); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); }
+.scale { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px 12px; font-size: 13px; color: var(--muted); margin: 0; padding: 0; list-style: none; }
+.scale b { font-family: var(--font-mono); }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 10px; min-width: 0; }
+.card.done { border-left: 4px solid var(--rc, var(--line)); }
+.head { display: grid; gap: 2px; min-width: 0; }
+.co { font-size: 13px; color: var(--muted); font-weight: 600; letter-spacing: .02em; }
+.ti { font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
+.ti a { color: inherit; text-decoration-color: var(--line); text-underline-offset: 3px; }
+.ti a:hover { text-decoration-color: var(--accent); }
+.meta { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.num { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.rel { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.rel button { font: inherit; font-size: 13px; padding: 8px 4px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; display: grid; gap: 1px; justify-items: center; }
+.rel button b { font-family: var(--font-mono); font-size: 15px; }
+.rel button[aria-pressed="true"] { background: var(--rc); border-color: var(--rc); color: var(--surface); }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.tags span { font-size: 12px; color: var(--muted); }
+.tags button { font: inherit; font-size: 12px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--fg); cursor: pointer; }
+.tags button[aria-pressed="true"] { border-color: var(--fg); background: var(--fg); color: var(--surface); }
+textarea { font: inherit; font-size: 13px; width: 100%; box-sizing: border-box; min-height: 34px; resize: vertical; border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; background: var(--bg); color: var(--fg); }
+button:focus-visible, textarea:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.empty { background: var(--surface); border: 1px dashed var(--line); border-radius: 10px; padding: 22px; color: var(--muted); text-align: center; }
+.status { font-size: 13px; color: var(--muted); min-height: 1em; }
+@media (prefers-reduced-motion: reduce) { .bar > i { transition: none; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Разметка golden set</h1>
+    <p class="sub">Оцени каждую вакансию так, как будто видишь её впервые. Оценки Claude здесь скрыты, чтобы не влиять на твою. Потом сравним их с твоими.</p>
+    <ul class="scale">
+      <li><b>0</b> мимо, не откликнулась бы</li>
+      <li><b>1</b> сомневаюсь</li>
+      <li><b>2</b> откликнулась бы</li>
+      <li><b>3</b> точно моё</li>
+    </ul>
+    <div class="bar"><i id="bar"></i></div>
+    <div class="row">
+      <span class="count" id="count">—</span>
+      <div class="seg" role="group" aria-label="Фильтр">
+        <button id="f-todo" aria-pressed="true">Неразмеченные</button>
+        <button id="f-all" aria-pressed="false">Все</button>
+      </div>
+    </div>
+    <div class="status" id="status" role="status"></div>
+  </header>
+  <main id="list" class="wrap">
+    <div class="empty">Загружаю вакансии…</div>
+  </main>
+</div>
+
+<script>
+const REL = [
+  { v: 0, name: "мимо", c: "--r0" }, { v: 1, name: "сомневаюсь", c: "--r1" },
+  { v: 2, name: "откликнулась бы", c: "--r2" }, { v: 3, name: "точно моё", c: "--r3" },
+];
+const TAGS = ["локация", "грейд", "домен", "тип роли", "компания", "язык", "зарплата", "уже видела"];
+let items = [], labels = {}, filter = "todo", db = null, canWrite = true, gotItems = false;
+const $ = (id) => document.getElementById(id);
+const status = (t) => { $("status").textContent = t; };
+
+function el(tag, attrs = {}, kids = []) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "text") e.textContent = v; else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (v != null) e.setAttribute(k, v);
+  }
+  for (const k of [].concat(kids)) if (k) e.append(k);
+  return e;
+}
+
+async function save(id, patch) {
+  if (!db || !canWrite) return;
+  const cur = labels[id] || {};
+  const next = { rel: cur.rel ?? null, tags: cur.tags || [], note: cur.note || "", ...patch, at: new Date().toISOString() };
+  labels[id] = next; render();
+  try { await db.doc("labels/" + id).set(next); status(""); }
+  catch (e) {
+    if (e && e.code === "invalid_argument") { canWrite = false; status("Сохранять оценки может только владелец страницы."); }
+    else status("Не сохранилось, попробуй ещё раз. (" + (e && e.code || "ошибка") + ")");
+  }
+}
+
+function card(it, idx) {
+  const lab = labels[it.id] || {};
+  const done = typeof lab.rel === "number";
+  const c = el("article", { class: "card" + (done ? " done" : "") });
+  if (done) c.style.setProperty("--rc", `var(${REL[lab.rel].c})`);
+  const link = /^https:\/\//.test(it.url || "") ? el("a", { href: it.url, target: "_blank", rel: "noopener", text: it.title }) : document.createTextNode(it.title);
+  const metaBits = [it.location, it.salary].filter(Boolean).join(" · ");
+  c.append(el("div", { class: "head" }, [
+    el("div", { class: "row" }, [el("span", { class: "co", text: it.company }), el("span", { class: "num", text: "#" + (idx + 1) })]),
+    el("div", { class: "ti" }, [link]),
+    metaBits ? el("div", { class: "meta", text: metaBits }) : null,
+  ]));
+  const rel = el("div", { class: "rel", role: "group", "aria-label": "Релевантность" });
+  for (const r of REL) {
+    const b = el("button", { "aria-pressed": String(lab.rel === r.v), onclick: () => save(it.id, { rel: r.v }) },
+      [el("b", { text: String(r.v) }), el("span", { text: r.name })]);
+    b.style.setProperty("--rc", `var(${r.c})`);
+    if (!canWrite) b.disabled = true;
+    rel.append(b);
+  }
+  c.append(rel);
+  if (done) {
+    const tags = el("div", { class: "tags" }, [el("span", { text: lab.rel >= 2 ? "Что зацепило:" : "Что мешает:" })]);
+    for (const t of TAGS) {
+      const on = (lab.tags || []).includes(t);
+      tags.append(el("button", { "aria-pressed": String(on), disabled: canWrite ? null : "",
+        onclick: () => save(it.id, { tags: on ? lab.tags.filter((x) => x !== t) : [...(lab.tags || []), t] }) , text: t }));
+    }
+    c.append(tags);
+    const ta = el("textarea", { id: "note-" + it.id, placeholder: "Комментарий, если есть", rows: "1" });
+    ta.value = lab.note || "";
+    ta.addEventListener("change", () => { if (ta.value !== (labels[it.id]?.note || "")) save(it.id, { note: ta.value }); });
+    if (!canWrite) ta.disabled = true;
+    c.append(ta);
+  }
+  return c;
+}
+
+function render() {
+  const total = items.length, done = items.filter((i) => typeof labels[i.id]?.rel === "number").length;
+  $("count").textContent = total ? `${done} из ${total} размечено` : "—";
+  $("bar").style.width = total ? (100 * done / total) + "%" : "0";
+  const list = $("list");
+  const active = document.activeElement && document.activeElement.id;
+  list.replaceChildren();
+  if (!gotItems) { list.append(el("div", { class: "empty", text: "Загружаю вакансии…" })); return; }
+  if (!total) { list.append(el("div", { class: "empty", text: "Вакансий для разметки пока нет. Claude добавит выборку из трекера." })); return; }
+  const shown = items.map((it, i) => [it, i]).filter(([it]) => filter === "all" || typeof labels[it.id]?.rel !== "number");
+  if (!shown.length) list.append(el("div", { class: "empty", text: "Всё размечено. Напиши Claude, что можно считать метрики." }));
+  for (const [it, i] of shown) list.append(card(it, i));
+  if (active && $(active)) $(active).focus();
+}
+
+function setFilter(f) {
+  filter = f; $("f-todo").setAttribute("aria-pressed", String(f === "todo")); $("f-all").setAttribute("aria-pressed", String(f === "all")); render();
+}
+$("f-todo").onclick = () => setFilter("todo");
+$("f-all").onclick = () => setFilter("all");
+
+(async () => {
+  db = await window.claude?.use?.("db");
+  if (!db) { gotItems = true; render(); status("Хранилище недоступно в этом окне. Открой страницу в claude.ai."); return; }
+  const user = await window.claude.use("user");
+  if (user) { const w = await user.can("data.write"); if (w === false) { canWrite = false; status("Режим просмотра: оценки ставит владелец."); } }
+  const timer = setTimeout(() => status("Данные пока не загрузились. Проверь соединение."), 10000);
+  db.collection("items").orderBy("order").onSnapshot((snap) => {
+    if (!snap.metadata.fromCache) clearTimeout(timer);
+    items = snap.docs.map((d) => ({ id: d.id, ...d.data() })); gotItems = true; render();
+  }, (e) => { clearTimeout(timer); gotItems = true; render(); status("Не удалось загрузить вакансии (" + e.code + ")."); });
+  db.collection("labels").onSnapshot((snap) => {
+    const next = {}; snap.docs.forEach((d) => { next[d.id] = d.data(); });
+    // keep a note being typed from being overwritten by its own echo
+    labels = next; if (!(document.activeElement && document.activeElement.tagName === "TEXTAREA")) render();
+  }, (e) => status("Не удалось загрузить оценки (" + e.code + ")."));
+})();
+</script>
