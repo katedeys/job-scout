@@ -3,30 +3,53 @@ Payments Product Lead · Orchestration, PSPs & new markets (40+ countries) · AI
 
 ---
 
-POST:
+ХУКИ (первые 2 строки до «see more», выбрать один):
+A) 14,000 job postings. I read about 280 of them.
+   The other 13,700 were filtered by an AI agent I built for myself.
+B) Last week: 17 payments roles, 0 with "payments" in the title.
+   This week: how I found them without reading a single job board.
+C) I stopped scrolling job boards in October.
+   Since then: 40+ applications, interviews and an offer.
 
-Last week I posted that payments work outside fintech rarely says "payments": 17 roles that own money, risk or integrations, and 0 with the word in the title.
+---
 
-So how do you even find those 17? Honest answer: I didn't read job boards. My agent did.
+POST (с хуком A):
 
-I treated my job search as a matching product with one user (me) and one metric: interviews per hour spent. With Claude Code I built an agent that runs every day:
+14,000 job postings. I read about 280 of them.
+The other 13,700 were filtered by an AI agent I built for myself.
 
-→ collects postings from ~200 company career sites on 9 ATS, plus LinkedIn alerts and Telegram channels
-→ cheap rules first: wrong title family, a country I can't work from, a language I don't speak, two levels too junior
-→ only then the LLM: a fit score from 1 to 10, with a reason and the main risk
-→ tailored CV and letter drafts for the top matches
-→ one short Telegram digest and a tracker from "new" to "offer"
+Last week I showed that payments jobs outside fintech almost never say "payments". This is the tool that found them.
 
-The funnel so far: ~14,000 postings → ~280 shortlisted → 40+ applications → interviews and an offer.
+I treated my job search like a product.
+One user: me.
+One metric: interviews per hour spent.
 
-Three product lessons:
+Every day the agent:
+→ scans ~200 company career sites on 9 ATS, plus LinkedIn alerts and Telegram channels
+→ kills the obvious no's with cheap rules: wrong country, a language I don't speak, two levels too junior
+→ asks the LLM only about what's left: fit from 1 to 10, the reason and the main risk
+→ drafts a CV and letter for the best matches
+→ sends me one short Telegram digest
 
-1. A score without a reason is useless. I trust a 7 with "domain fit, but on-site in Munich" more than a silent 9.
+The funnel:
+~14,000 postings
+→ ~280 shortlisted
+→ 40+ applications
+→ interviews and an offer
 
-2. Feedback should change rules, not just the list. When the same rejection reason shows up three times, it becomes a filter, and every next digest gets cleaner.
+What surprised me:
 
-3. Design for the human, not the pipeline. When I was close to burnout, the agent got a "support mode": top matches only, twice a week. Volume is a product decision.
+A score without a reason is noise.
+I trust a 7 with "great fit, but on-site in Munich" more than a silent 9.
 
-What I never automated: deciding where to apply, the final words of every letter, and talking to people. Those got the replies.
+Feedback should change rules, not lists.
+Same rejection reason three times → it becomes a filter forever.
 
-What's one part of your work you'd happily give to an agent, and one you never would?
+Volume is a trap.
+When I was close to burnout, the agent got a "support mode": top matches only, twice a week. Fewer, better applications.
+
+What I never automated: where to apply, the last words of every letter, and talking to people.
+That's where the replies came from.
+
+I drew the full architecture: sources, filters, scoring, feedback loop.
+Comment "agent" and I'll send it to you.
