@@ -1,0 +1,19 @@
+LinkedIn About (2.12). Первые ~3 строки видны до «see more» — в них ключевые слова.
+
+---
+
+Payments product manager. I build payment platforms: payment orchestration, PSP and bank integrations, checkout, payouts and reconciliation, across 40+ countries.
+
+I'm the PM who writes the API contracts and status models with engineers, then measures success in processing cost, success rate and partner go-live time.
+
+What I've done:
+→ inDrive: built payment orchestration from 4 to 40+ countries. Cost-aware routing (~$100K/month saved), failover on soft and hard declines, 96.4% provider SLA, PCI DSS Service Provider certification.
+→ SkyRo (lending fintech): payouts and repayments with idempotency, retries and daily reconciliation. PSP, EMI and bank partners live in a steady 2.5 weeks.
+→ Tinkoff Bank: internet acquiring. Merchant onboarding from a month to two weeks, a team of PMs.
+→ Sbermarket and Drom.ru: marketplaces, retailer finance and reporting, dealer monetisation.
+
+AI-native: I use AI every day for analysis, specs and prototypes, and I build my own agents. One of them runs my job-market research: ~14,000 postings in, a short daily digest out.
+
+I treat everything as a product, including my own career. I write about it in the "PMF for Kate" series.
+
+Based in Yerevan. Always happy to talk payments, especially with teams in Germany and Austria.
