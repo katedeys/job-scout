@@ -1,0 +1,37 @@
+PMF for Kate — part 4 (which markets answer). Публикация: пятница 4.12. Картинку не нужно, или ту же воронку.
+Данные: трекер на 2.12 (~60 откликов и сообщений, разговоры с 7 компаниями). Компании не называем.
+
+---
+
+Two months of job search. Here's which "markets" actually answered.
+
+Quick recap of "PMF for Kate":
+→ MVP-Kate: must-haves, nice-to-haves, deal-makers
+→ Markets: 🎯 dream, ✅ base, 🚫 no-go
+→ North star: interviews per hour spent
+→ An agent that reads 14,000 postings so I don't have to
+
+Now the market feedback. About 60 applications and messages, real conversations with 7 companies.
+
+✅ Base market (remote roles, EMEA time zones): this is where almost all the interviews came from. Payments, checkout, billing, fintech platforms.
+
+🎯 Dream market (relocation to Germany and the UK): 0 interviews. Template rejections in 3–5 days, even where the JD matched almost line by line.
+
+So what? The product is fine. The channel is wrong.
+
+The 3 most interesting conversations didn't start with a job form at all:
+1. A recruiter wrote to me after I commented on someone's post
+2. A founder reached out first
+3. A recruiter I knew in Telegram
+
+Forms are a decent channel for the base market. For the dream market, they're close to zero.
+
+What I'm changing:
+→ Dream market only through people: comments, intros, direct messages to hiring managers
+→ Apply in the first week after a role is posted, not the fourth
+→ Fewer "Head of" roles via forms, more Senior and Lead roles where I fit the level
+→ The visa question answered up front: EU Blue Card via the accelerated procedure takes weeks, not months
+
+Product people, you know this one: sometimes it's not the product, it's the go-to-market.
+
+If you're hiring payments or fintech product people in Germany or Austria, or know someone who is, I'd love to talk.
