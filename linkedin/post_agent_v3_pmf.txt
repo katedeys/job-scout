@@ -1,0 +1,44 @@
+PMF for Kate — part 3 (agent). В её голосе, продолжение серии.
+
+---
+
+14,000 job postings. I read about 280 of them.
+The rest were filtered by an AI agent I built for myself.
+
+Quick recap of my "PMF for Kate" series:
+→ MVP-Kate is defined: must-haves, nice-to-haves, deal-makers.
+→ Markets are split into dream, base and no-go.
+→ Last week's discovery: payments jobs outside fintech almost never say "payments".
+
+The open question was metrics. So here it is.
+
+My north star: interviews per hour spent.
+Not applications. Not CV views. Interviews per hour.
+
+So what? Reading job boards by hand kills this metric. So I gave that part to an agent (built with Claude Code).
+
+Every day it:
+1. Scans ~200 company career sites, LinkedIn alerts and Telegram channels
+2. Drops the no-go markets with simple rules: country, language, level
+3. Asks the LLM about the rest: fit from 1 to 10, why, and the main risk
+4. Drafts a CV and letter for the best matches
+5. Sends me one short digest in Telegram
+
+The funnel so far:
+~14,000 postings
+→ ~280 shortlisted
+→ 40+ applications
+→ interviews
+
+What I learned while building it:
+
+🎯 A score without a reason is useless. I trust "7, great fit, but on-site in Munich" more than a silent 9.
+✅ Feedback changes rules, not lists. Same skip reason three times, and it becomes a filter.
+🚫 Volume is a trap. When I was close to burnout, the agent got a "support mode": top matches only, twice a week.
+
+What stays with me: where to apply, the last words of every letter, and talking to people.
+
+Next in the series: what the data says about which "markets" actually answer.
+
+I drew the full architecture: sources, filters, scoring, feedback loop.
+Comment "agent" and I'll send it to you.
