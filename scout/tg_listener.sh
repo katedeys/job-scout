@@ -94,6 +94,11 @@ while true; do
       ./send_tg.sh data/out/mode_ack.html >/dev/null
       continue
     fi
+    # /users or /evgeny: what invited users wrote today (no Claude call, no tokens)
+    if [[ "$text" == /users* || "$text" == /evgeny* ]]; then
+      ./users_report.sh >> data/listener.log 2>&1
+      continue
+    fi
     # A vacancy sent by Ekaterina: a link, /vac <link or text>, or a long pasted description
     if [ -n "$text" ] && [[ "$text" != /* || "$text" == /vac* ]]; then
       body=${text#/vac}
