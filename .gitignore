@@ -5,3 +5,4 @@ scout/data/*
 github-export/
 portfolio/site-repo/
 .DS_Store
+private/

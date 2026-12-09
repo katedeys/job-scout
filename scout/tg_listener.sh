@@ -63,12 +63,14 @@ while true; do
       ./send_more.sh >> data/listener.log 2>&1
       continue
     fi
-    # Search mode switch: /support (режим поддержки), /active (активный режим), /mode (show current)
-    if [[ "$text" == /support* || "$text" == /active* || "$text" == /mode* ]]; then
+    # Search mode switch: /dream (только мечта DE/AT), /support (режим поддержки), /active (активный режим), /mode (show current)
+    if [[ "$text" == /dream* || "$text" == /support* || "$text" == /active* || "$text" == /mode* ]]; then
       case "$text" in
+        /dream*) echo dream > data/mode.txt; msg="🎯 <b>Только мечта.</b> Карточки только для сильных ролей в Германии и Австрии, остальное тихо в трекер. План дня — по пяти целям года. Другие режимы: /support, /active" ;;
         /support*) echo support > data/mode.txt; msg="🌿 <b>Режим поддержки включён.</b> Отклики только в пн и ср, до 3 топовых вакансий (⭐8+ или тёплые) с письмом. В остальные дни — только ответы компаний, приглашения и алерты. Вернуть активный: /active" ;;
         /active*) echo active > data/mode.txt; msg="⚡ <b>Активный режим включён.</b> Отклики каждый будний день: 🎯 глубокие + ⚡ быстрые, цель 20–25 в неделю. Режим поддержки: /support" ;;
-        *) m=$(cat data/mode.txt 2>/dev/null || echo active); [ "$m" = support ] && msg="Сейчас: 🌿 режим поддержки. Переключить: /active" || msg="Сейчас: ⚡ активный режим. Переключить: /support" ;;
+        *) m=$(cat data/mode.txt 2>/dev/null || echo active)
+           case "$m" in dream) msg="Сейчас: 🎯 только мечта DE/AT. Переключить: /support, /active" ;; support) msg="Сейчас: 🌿 режим поддержки. Переключить: /dream, /active" ;; *) msg="Сейчас: ⚡ активный режим. Переключить: /dream, /support" ;; esac ;;
       esac
       printf '%s\n' "$msg" > data/out/mode_ack.html
       ./send_tg.sh data/out/mode_ack.html >/dev/null

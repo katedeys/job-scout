@@ -11,7 +11,7 @@ echo
 echo "<b>План на сегодня</b>"
 jq -s -r --arg t "$today" 'def e: gsub("&";"&amp;") | gsub("<";"&lt;") | gsub(">";"&gt;");
   map(.data // .) | map(select(.date == $t)) as $d
-  | ["Виза","Поиск работы","Аутрич","Консалтинг","Развитие"] as $b
+  | ["Интегратор","Языки","Документы","Работа","Бренд","Виза","Поиск работы","Аутрич","Консалтинг","Развитие"] as $b
   | $b[] as $c | ($d | map(select(.category == $c)) | sort_by(.order)) as $x
   | select($x | length > 0)
   | "\n<i>\($c)</i>", ($x[] | "☐ " + .title + (if .link and .link != "" then " · <a href=\"" + .link + "\">ссылка</a>" else "" end))
