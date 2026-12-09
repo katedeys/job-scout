@@ -73,5 +73,10 @@ new_facts=$(grep -E '^#факт ' <<<"$reply" | sed "s/^#факт \(.*\)/- \1 ($
 [ -n "$new_facts" ] && printf '%s\n' "$new_facts" >> "$facts"
 reply=$(grep -vE '^#факт ' <<<"$reply")
 
+# "#резюме_готово": the resume is on hh now, so vacancy digests can start (the first one right away)
+digest=""; grep -qE '^#резюме_готово' <<<"$reply" && [ ! -e "$dir/resume_done" ] && { date +%F > "$dir/resume_done"; digest=1; }
+reply=$(grep -vE '^#резюме_готово' <<<"$reply")
+
 jq -cn --arg t "$reply" --arg ts "$(date +%FT%T)" '{role:"assistant", text:$t, ts:$ts}' >> "$log"
 send "$reply"
+[ -n "$digest" ] && [ -z "$DRY_RUN" ] && { rmdir "$lock" 2>/dev/null; nohup scout/user_digest.sh "$chat" >> scout/data/listener.log 2>&1 & }

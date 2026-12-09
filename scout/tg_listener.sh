@@ -18,6 +18,13 @@ while true; do
     if [ "$chat" != "$TELEGRAM_CHAT_ID" ]; then
       # Invited users (secrets/users.json) talk to Claude through user_chat.sh; everyone else can only ask for access.
       utext=$(jq -r '.message.text // empty' <<<"$u")
+      # buttons under an invited user's vacancy digest
+      ucb=$(jq -r '.callback_query.id // empty' <<<"$u")
+      if [ -n "$ucb" ]; then
+        jq -e --arg c "$chat" 'has($c)' ../secrets/users.json >/dev/null 2>&1 && \
+          ./user_callback.sh "$chat" "$(jq -r '.callback_query.data // ""' <<<"$u")" "$ucb" "$(jq -r '.callback_query.message.message_id // ""' <<<"$u")" >> data/listener.log 2>&1 &
+        continue
+      fi
       [ -z "$(jq -r '.message // empty' <<<"$u")" ] && continue
       if jq -e --arg c "$chat" 'has($c)' ../secrets/users.json >/dev/null 2>&1; then
         if [ -n "$utext" ]; then
