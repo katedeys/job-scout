@@ -5,7 +5,7 @@
 #   tasks = query done == false
 # Prints a Telegram HTML message (under 4000 chars) with the day plan and active applications.
 d="$1"; today="${2:-$(TZ=Asia/Almaty date +%F)}"
-dd=$(date -j -f %F "$today" +%d.%m 2>/dev/null || echo "$today")
+dd=$(date -j -f %F "$today" +%d.%m 2>/dev/null || date -d "$today" +%d.%m 2>/dev/null || echo "$today")
 echo "📋 <b>Трекер · $dd</b>"
 echo
 echo "<b>План на сегодня</b>"

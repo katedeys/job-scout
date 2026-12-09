@@ -14,6 +14,6 @@ while IFS=$'\t' read -r days hm msg files; do
   printf '%s' "$msg" > data/out/reminder.html && ./send_tg.sh data/out/reminder.html >/dev/null && echo "$key" >> data/reminders_sent.txt || continue
   # Optional 4th column: comma-separated files (paths relative to the repo root) sent as documents after the message
   [ -n "$files" ] && ( source ../secrets/telegram.env; IFS=','; for f in $files; do
-    curl -s "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/sendDocument" --form-string "chat_id=$TELEGRAM_CHAT_ID" -F "document=@../$f" >/dev/null
+    curl -s -K <(printf 'url = "https://api.telegram.org/bot%s/sendDocument"\n' "$TELEGRAM_BOT_TOKEN") --form-string "chat_id=$TELEGRAM_CHAT_ID" -F "document=@../$f" >/dev/null
   done )
 done < reminders.tsv

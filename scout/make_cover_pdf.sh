@@ -16,6 +16,6 @@ html=$(mktemp -t cover).html
   perl -0pe 's/&/&amp;/g; s/</&lt;/g; s/>/&gt;/g; s/\r//g; s/\n{2,}/\n\n/g; $_ = join("", map { s/\n/<br>/g; "<p>$_<\/p>\n" } grep { /\S/ } split(/\n\n/, $_))' "$txt"
   echo '</div></body></html>'
 } > "$html"
-"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu --no-pdf-header-footer --user-data-dir="$TMPDIR/chrome-cv" --print-to-pdf="$out" "file://$html" >/dev/null 2>&1
+"$(dirname "$0")/pdf.sh" "$html" "$out" >/dev/null 2>&1 || true
 rm -f "$html"
 [ -s "$out" ] && echo "ok $out" || { echo "failed"; exit 1; }

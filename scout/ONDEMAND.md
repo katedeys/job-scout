@@ -7,12 +7,12 @@ If the file is missing or empty, STOP immediately: reply "no requests" and do no
 
 Otherwise move it aside (`mv data/ondemand.jsonl data/ondemand_processing.jsonl`) so new button presses are not lost,
 and handle each line `{type, id, ts}` (skip duplicates of the same type+id). `id` is a doc id in the `jobs` collection
-of the tracker (`tracker_url` in config.json); read it with the ArtifactData tool (`get`).
+of the tracker; read it with `./tracker.sh get jobs <id>` (write with `./tracker.sh update jobs <id> '<json>'`, create with `set`).
 
 - `type: "cv"` — write a cover letter for that vacancy (English, 150–220 words, honest about one gap if it matters),
   using ONLY facts from `../cv_general.html` and the other `../cv_*.html` / `../tailored/*.html` files. Open the job URL
-  (never linkedin.com) for the description when possible. Save it to the doc's `cover` (ArtifactData `update` with the
-  version you read), render `./make_cover_pdf.sh <txt> data/out/pdf/Ekaterina_Deys_Cover_Letter_<Company>_<id>.pdf "<Company> — <Title>"`,
+  (never linkedin.com) for the description when possible. Save it to the doc's `cover` (`./tracker.sh update`,
+  ), render `./make_cover_pdf.sh <txt> data/out/pdf/Ekaterina_Deys_Cover_Letter_<Company>_<id>.pdf "<Company> — <Title>"`,
   and send `./send_job_docs.sh <caption.html> <cv.pdf> <cover.pdf>` with caption "✍️ Письмо готово: <b>Company</b> — Title".
   CV file: the doc's `cv_name` mapped through `config.json` cv_versions (or the tailored PDF), default general_pm.
 - `type: "sal"` — estimate the salary range for that vacancy exactly as DAILY.md step 5b describes (company's own

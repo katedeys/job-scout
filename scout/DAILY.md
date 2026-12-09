@@ -7,6 +7,13 @@ software development. Remote is preferred (EU/EMEA time zones); relocation is ac
 (EU, Serbia, UAE, Armenia). **Dream location: Munich, then Germany overall, plus Austria (Vienna) since 30.11** (`config.json` → `dream_locations`): payments roles with relocation there get +1 to `fit` and always surface, even in support mode as a ⭐9 exception card — but the route still follows `feasibility` (step 4): an office role there with feasibility ≤ 5 goes to the 🤝 warm lane, not a cold application (SIXT and Kleinanzeigen were cold and got template rejections). Freshness: DE/AT roles posted >14 days ago get -1. Level: Head/Director roles managing PMs cap at ⭐7 (two template rejections, SIXT and Kleinanzeigen); target Senior/Lead PM and Product Lead Payments. Search SIXT, Allianz, BMW, Siemens, Check24, Celonis, Personio, Trade Republic, Scalable Capital, N26, Solaris, Mollie/Adyen Germany and other Munich/Berlin fintech and payments teams actively. Communicate with her in Russian; CVs and cover letters in English.
 
 Work in `/Users/katedeys/job scout/scout`. Never put the Telegram token in output or files.
+
+**Tracker = `./tracker.sh`** (a JSON file DB in `data/tracker/`, since 09.12 when the run moved to the server; the claude.ai
+tracker page is no longer updated). Collections and fields are the same as before (`jobs`, `tasks`). Wherever this file
+says "tracker", "ArtifactData", `get`/`query`/`batch set`/`update`, use: `./tracker.sh get jobs <id>`,
+`./tracker.sh query jobs '.status=="new" and .score>=7'` (a jq condition, returns a JSON array),
+`./tracker.sh set jobs <id> @file.json` (one call per doc), `./tracker.sh update jobs <id> '{"status":"applied"}'`,
+`./tracker.sh count …`. Ids and fields as before. There is no clickable tracker page: Kate reads the tracker as text in Telegram (step 8).
 Never submit applications or send email on her behalf: you prepare, she applies.
 
 ## Facts about her — use only these
@@ -142,10 +149,10 @@ acquirer/scheme level (ISO 8583, terminals) unconfirmed — never claim these.
    - Make a tailored CV only when the role clearly needs a different emphasis than the base
      version, or when `queue/requests.md` asks for it: copy the closest `../cv_*.html` to
      `../tailored/cv_<company>_<role>.html`, change only emphasis and wording (same facts),
-     render to PDF with headless Chrome:
-     `"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu --no-pdf-header-footer --user-data-dir="$TMPDIR/chrome-cv" --print-to-pdf=<out.pdf> "file://<html>"`
-     (must stay 2 pages; check with `grep -a -o "/Count [0-9]*"`), then upload it as an asset
-     to the tracker (Artifact tool, `url` = tracker_url, `asset: true`) and use the returned url.
+     render to PDF:
+     `./pdf.sh <html> <out.pdf>` (Chrome on the Mac, Chromium on the server)
+     (must stay 2 pages; check with `grep -a -o "/Count [0-9]*"`), then set the doc's `cv_url` to the PDF's path relative to the repo root
+     (e.g. `tailored/cv_x.pdf`); it is sent as a document with the card.
 5b. **Salary.** For every kept vacancy: if the posting states pay, put it in `salary` as written. If not, estimate a range
    in `salary_estimate`, e.g. "€85–105K gross/yr (оценка, средняя уверенность)" or "AED 35–45K/мес, без налога (оценка)":
    base it on the same company's published ranges for similar roles (many post US or EU ranges), public pay data
@@ -158,14 +165,14 @@ acquirer/scheme level (ISO 8583, terminals) unconfirmed — never claim these.
    for ALL kept vacancies (merge with the existing file, drop entries older than 14 days): the 💶 button answers from it instantly.
    Show the range in the Telegram caption as "💶 ≈ range".
 
-6. **Write to the tracker** with the ArtifactData tool (`url` = tracker_url from config.json),
-   one `batch` of `set` operations in collection `jobs`. Doc id = job id with every character
+6. **Write to the tracker** with `./tracker.sh set jobs <id> @<file>`,
+   one call per vacancy. Doc id = job id with every character
    outside `A-Za-z0-9_-.~:@+` replaced by `_`, max 150 chars. Fields:
    `company, title, url, location, location_ok, track, source, score, fit, feasibility, route, why, salary, salary_estimate, salary_ask,cv_name,
    cv_url, cover (string or null), posted (ISO date or null), added (today YYYY-MM-DD),
    status: "new", notes: ""`. Never overwrite an existing doc's `status`, `notes`, `applied_at`
    (get it first; if it exists, skip it).
-6c. **Day plan (clickable checklist in the tracker).** Write today's tasks to the tracker collection `tasks` (ArtifactData, same tracker url). First `query` tasks with `date` = today (Asia/Almaty date): if some already exist, only add what is missing and never duplicate. Undone tasks from earlier days already show on the page as carried over, so do not re-create them. One doc per task, id `t-YYYY-MM-DD-<block letter><n>`, fields `{date, order, category, title, detail, link, link_label, done:false}`. `category` is exactly one of five blocks, shown in this order on the page:
+6c. **Day plan (checklist in the tracker, sent as text).** Write today's tasks to the tracker collection `tasks` (`./tracker.sh`). First `query` tasks with `date` = today (Asia/Almaty date): if some already exist, only add what is missing and never duplicate. Undone tasks from earlier days already show on the page as carried over, so do not re-create them. One doc per task, id `t-YYYY-MM-DD-<block letter><n>`, fields `{date, order, category, title, detail, link, link_label, done:false}`. `category` is exactly one of five blocks, shown in this order in the text tracker:
    - **Виза** (Austrian Job Seeker Visa, via the embassy in Moscow): apostille in Tomsk, TSU letter, SkyRo reference, English exam, ENIC NARIC evaluation, translations, embassy appointment. One concrete next step a day while open; see `queue/requests.md` and memory for status.
    - **Поиск работы**: 5 applications a day on weekdays (weekends: none unless she asks), ONE task per vacancy: 1–2 from the deep lane (title "🎯 Откликнуться: Company — Role", `detail` = score, city, which case the letter links) and 3–4 from the fast lane (title "⚡ Откликнуться: Company — Role", `detail` = score, city, "базовое CV, без письма, ответы в apply_pack.md, ~10 минут"). Every `detail` ends with "после отклика ✅ в Telegram"; `link` = vacancy URL. Put fast tasks first: they are the warm-up. Feedback requests after rejections go here too.
    - **Аутрич**: 3–6 named people a day, each with the ready message in `detail` and a LinkedIn link. Sources, in priority: (1) tracker rows with `track: "Нетворкинг"` whose `followup_on` is today or earlier (use their `cover` text); (2) for every application sent yesterday, the hiring manager or team lead (LinkedIn search link + 3-sentence note with the relevant portfolio case); (3) payments PMs at target companies for referrals; (4) fintech recruiters; (5) local network in Armenia, Serbia, UAE, Georgia. Never message SkyRo competitors about SkyRo work.
@@ -174,7 +181,7 @@ acquirer/scheme level (ISO 8583, terminals) unconfirmed — never claim these.
    **Full weekly schedule:** `schedule.md` (sport times, CBT, Instagram posting days). Use it for every day plan and, once the Google Calendar connector is available, place the day's task blocks into free slots of a separate calendar «Get Rich» (never edit her other events), then send the timed list in Telegram.
    **Calendar (since 17.11, Google Calendar connector):** recurring sport, CBT and Instagram events already exist in the «get rich» calendar (`config.json` → calendar.get_rich_id). Each weekday morning: (1) list today's events from BOTH the primary calendar and «get rich» (timeZone Asia/Almaty); (2) create today's task blocks in «get rich» only, in free windows between 9:00 and 20:00: application blocks (colour job, 2–3 vacancies per 40-min block, titles + links in the description), visa/outreach/consulting blocks (colour visa), interview prep 30–60 min before any interview and no tasks 30 min after; (3) never move or edit her primary-calendar events or the recurring «get rich» events — if a task block would collide, skip or shrink it; (4) send a Telegram message "🗓 <b>День DD.MM</b>" with the timed list (HH:MM–HH:MM · what), interviews in bold. If the connector is unavailable, fall back to the old untimed day plan.
    **Her week (since 07.11):** she studies CBT (КПТ): practice in triads on Thursday, lecture on Friday. Tennis Mon/Wed/Fri, gym Tue/Thu/Sun. So: on Tuesday add one task in block «Развитие» "КПТ: подготовка к тройкам (чт)", on Wednesday add "КПТ: подготовка к лекции (пт)"; Thursday and Friday are the classes themselves, no prep tasks then (detail: review last notes and the assigned reading, ~45–60 min). Thursday and Friday are lighter: at most 3 applications and 8–10 tasks in total. Never schedule calls or task blocks as if her evenings were free; sport days are normal working days, just not overloaded.
-   Keep the day realistic: 10–14 tasks total (8–10 on Thursday and Friday). Titles are short actions; `detail` holds the exact text to send or steps. Titles are short actions; `detail` holds the text to send or the exact steps. In the digest add one line: "✅ План на день в трекере: N задач" with the tracker link.
+   Keep the day realistic: 10–14 tasks total (8–10 on Thursday and Friday). Titles are short actions; `detail` holds the exact text to send or steps. Titles are short actions; `detail` holds the text to send or the exact steps. In the digest add one line: "✅ План на день в трекере: N задач".
 
 7. **Stats and follow-ups.** `list` the `jobs` collection. Count applied (has applied_at),
    Also: any doc with a `followup_on` date that is today or earlier and status still "applied" is a follow-up due today (networking contacts use this instead of the 7-day rule); its ready-made reminder text is in `cover`. Networking rows (`track: "Нетворкинг"`) are not job applications: do not count them in application stats.
@@ -197,7 +204,6 @@ acquirer/scheme level (ISO 8583, terminals) unconfirmed — never claim these.
    Продакт: откликов A · ответов B · Solutions: откликов C · ответов D (tracks PM*/Expansion vs SA; rows with track "Отклик" count by title)
    ⏰ <b>Фоллоу-апы</b>: Company — сколько дней (текст в трекере, if any)
    🔎 Salmon / Plata-вотчер: one line from `data/watch_status.txt` (last hourly check time and number of roles seen), e.g. "🔎 Salmon: проверка 02.11 08:16, 61 вакансия, новых нет"
-   📝 <a href="tracker_url">Открыть трекер</a>
    ```
    Send it with `./send_tg.sh data/digest.html`. Then send the deep-lane cards, then a one-line separator "⚡ Быстрые" and the
    fast-lane cards. A fast card is the CV alone with the caption (`./send_job_docs.sh <caption.html> <cv.pdf> "" <doc id>`).
@@ -213,7 +219,7 @@ acquirer/scheme level (ISO 8583, terminals) unconfirmed — never claim these.
    Use past tense for SkyRo from 1 Nov 2026 (contract ended 31 Oct).
    If nothing new scored ≥ 7, say so briefly and still send stats. Put follow-up texts into
    the job's `notes` field prefixed with "Фоллоу-ап: " only if notes are empty.
-   **Tracker as text (since 05.11, she reads Telegram, not the artifact):** after the cards, dump the tracker with ArtifactData (`query` jobs where status in [applied, replied, interview, offer] and `query` tasks where done == false, both with `out_dir` = data/trk), run `./tracker_text.sh data/trk > data/tracker.html` and send it with `./send_tg.sh data/tracker.html`. In the digest keep the tracker link only as a fallback line at the end.
+   **Tracker as text (since 05.11, she reads Telegram, not the artifact):** after the cards, dump the tracker: `rm -rf data/trk; mkdir -p data/trk/jobs data/trk/tasks; ./tracker.sh query jobs '.status|IN("applied","replied","interview","offer")' | jq -c '.[]' > data/trk/jobs/all.json; ./tracker.sh query tasks '.done != true' | jq -c '.[]' > data/trk/tasks/all.json`, run `./tracker_text.sh data/trk > data/tracker.html` and send it with `./send_tg.sh data/tracker.html`.
    On Sundays add a short weekly summary: what was sent, what got answers, one suggestion.
 8b. **Consulting leads ('Get Rich' block).** Read `data/consulting_today.json` (kind `contract` = contract/interim/fractional/consulting roles; kind `lead` = a non-payments company hiring a payments person). Skip ids in `data/seen_ids.txt`. Pick at most 3 worth acting on (payments angle, open to a remote contractor or within her regions). For a `lead`, suggest which package from the strategy doc fits (Payments Health Check, PSP/orchestrator selection, routing &amp; failover, lending repayments, PCI DSS readiness, fractional Head of Payments) and draft a 3–4 sentence first message to the hiring manager offering to cover the need on a contract while they hire. Add them to the tracker with `track: "Consulting"`, the draft in `cover`, `cv` = general_pm. In the digest add a section:
    `💼 <b>Консалтинг</b>` with one line per lead (company, role, package). Skip the section if there is nothing good.
