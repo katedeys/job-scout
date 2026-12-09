@@ -27,7 +27,7 @@ lock="/tmp/getrich_user_$chat.lock"
 for _ in $(seq 1 60); do mkdir "$lock" 2>/dev/null && break; sleep 3; done
 trap 'rmdir "$lock" 2>/dev/null' EXIT
 
-text=$(head -c 12000 "$msg_file"); rm -f "$msg_file"   # ~6000 Cyrillic chars: a pasted vacancy fits, a huge paste is cut
+text=$(head -c 12000 "$msg_file" | iconv -f UTF-8 -t UTF-8 -c 2>/dev/null); rm -f "$msg_file"   # ~6000 Cyrillic chars: a pasted vacancy fits, a huge paste is cut
 today=$(date +%F)
 used=0; [ -s "$log" ] && used=$(jq -s --arg d "$today" '[.[] | select(.role=="user" and (.ts|startswith($d)))] | length' "$log")
 hour=$(date +%FT%H)
