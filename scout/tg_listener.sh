@@ -1,6 +1,6 @@
 #!/bin/bash
-# Long-polls the Get Rich bot. On the "Ещё 10 вакансий" button or /more from Ekaterina's chat,
-# sends the next prepared batch. Runs as a LaunchAgent (com.katedeys.getrich).
+# Long-polls the Get Rich bot: Ekaterina's buttons and commands, plus invited users (secrets/users.json)
+# who chat with Claude via user_chat.sh. Runs as a LaunchAgent (com.katedeys.getrich).
 cd "$(dirname "$0")" || exit 1
 source ../secrets/telegram.env
 API="https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN"
@@ -15,7 +15,25 @@ while true; do
     [ -z "$u" ] && continue
     off=$(( $(jq -r .update_id <<<"$u") + 1 )); echo "$off" > data/tg_offset
     chat=$(jq -r '(.callback_query.message.chat.id // .message.chat.id // "") | tostring' <<<"$u")
-    [ "$chat" != "$TELEGRAM_CHAT_ID" ] && continue
+    if [ "$chat" != "$TELEGRAM_CHAT_ID" ]; then
+      # Invited users (secrets/users.json) talk to Claude through user_chat.sh; everyone else can only ask for access.
+      utext=$(jq -r '.message.text // empty' <<<"$u")
+      [ -z "$(jq -r '.message // empty' <<<"$u")" ] && continue
+      if jq -e --arg c "$chat" 'has($c)' ../secrets/users.json >/dev/null 2>&1; then
+        if [ -n "$utext" ]; then
+          f=$(mktemp); printf '%s' "$utext" > "$f"
+          ./user_chat.sh "$chat" "$f" >> data/listener.log 2>&1 &
+        else
+          curl -s -K <(printf 'url = "%s/sendMessage"\n' "$API") --data-urlencode "chat_id=$chat" --data-urlencode "text=Пока я понимаю только текст. Напишите, пожалуйста, словами." >/dev/null
+        fi
+      elif [[ "$utext" == /start* ]] && ! grep -q "\"chat\":\"$chat\"" data/pending_users.jsonl 2>/dev/null; then
+        jq -c --arg c "$chat" --arg ts "$(date +%FT%T)" '{chat:$c, name:((.message.from.first_name//"")+" "+(.message.from.last_name//"")), username:(.message.from.username//""), ts:$ts}' <<<"$u" >> data/pending_users.jsonl
+        jq -r --arg c "$chat" '"🙋 <b>Новый человек хочет доступ к боту</b>\n" + (((.message.from.first_name//"")+" "+(.message.from.last_name//""))|@html) + (if .message.from.username then " (@" + (.message.from.username|@html) + ")" else "" end) + "\nchat id: <code>" + $c + "</code>\nЧтобы пустить, скажи Claude: «добавь его в бота»."' <<<"$u" > data/out/new_user.html
+        ./send_tg.sh data/out/new_user.html >/dev/null
+        curl -s -K <(printf 'url = "%s/sendMessage"\n' "$API") --data-urlencode "chat_id=$chat" --data-urlencode "text=Здравствуйте! Это помощник по поиску работы. Он работает по приглашению: я передал Кате, что вы написали. Как только она подтвердит, я напишу вам первым." >/dev/null
+      fi
+      continue
+    fi
     cb=$(jq -r '.callback_query.id // empty' <<<"$u")
     data=$(jq -r '.callback_query.data // empty' <<<"$u")
     text=$(jq -r '.message.text // empty' <<<"$u")
