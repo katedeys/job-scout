@@ -44,7 +44,8 @@ prompt=$(mktemp); {
   printf '\n\nОтветь на последнее сообщение %s.\n' "$name"
 } > "$prompt"
 
-CLAUDE=$(ls -t "$HOME"/Library/Application\ Support/Claude/claude-code/*/*/claude.app/Contents/MacOS/claude 2>/dev/null | head -1)
+# server: claude on PATH or ~/.local/bin; Mac: the copy bundled with the Claude app
+CLAUDE=$(command -v claude || { [ -x "$HOME/.local/bin/claude" ] && echo "$HOME/.local/bin/claude"; } || ls -t "$HOME"/Library/Application\ Support/Claude/claude-code/*/*/claude.app/Contents/MacOS/claude 2>/dev/null | head -1)
 work=$(mktemp -d)
 # no built-in tools, no MCP servers or claude.ai connectors (mail, calendar), no skills, nothing saved; 4-minute cap
 reply=$(cd "$work" && perl -e 'alarm shift; exec @ARGV' 240 "$CLAUDE" -p --tools "" --strict-mcp-config --mcp-config '{"mcpServers":{}}' \
