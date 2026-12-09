@@ -9,7 +9,9 @@ source secrets/telegram.env
 chat=$1; msg_file=$2
 user=$(jq -c --arg c "$chat" '.[$c] // empty' secrets/users.json 2>/dev/null)
 [ -z "$user" ] && exit 0
-name=$(jq -r .name <<<"$user"); dir=$(jq -r .dir <<<"$user"); limit=$(jq -r '.daily_limit // 40' <<<"$user")
+name=$(jq -r .name <<<"$user"); dir=$(jq -r .dir <<<"$user")
+# budget: messages per day and per hour, model (Sonnet is plenty for this chat and much lighter on the subscription)
+limit=$(jq -r '.daily_limit // 25' <<<"$user"); hourly=$(jq -r '.hourly_limit // 10' <<<"$user"); model=$(jq -r '.model // "sonnet"' <<<"$user")
 log="$dir/chat.jsonl"; facts="$dir/facts.md"
 API="https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN"
 
@@ -24,11 +26,17 @@ lock="/tmp/getrich_user_$chat.lock"
 for _ in $(seq 1 60); do mkdir "$lock" 2>/dev/null && break; sleep 3; done
 trap 'rmdir "$lock" 2>/dev/null' EXIT
 
-text=$(cat "$msg_file"); rm -f "$msg_file"
+text=$(head -c 12000 "$msg_file"); rm -f "$msg_file"   # ~6000 Cyrillic chars: a pasted vacancy fits, a huge paste is cut
 today=$(date +%F)
 used=0; [ -s "$log" ] && used=$(jq -s --arg d "$today" '[.[] | select(.role=="user" and (.ts|startswith($d)))] | length' "$log")
+hour=$(date +%FT%H)
+used_h=0; [ -s "$log" ] && used_h=$(jq -s --arg h "$hour" '[.[] | select(.role=="user" and (.ts|startswith($h)))] | length' "$log")
 if [ "$used" -ge "$limit" ]; then
-  send "На сегодня я уже ответил на много сообщений. Продолжим завтра, а если срочно, напишите Кате."
+  send "На сегодня мы уже много успели. Продолжим завтра, а если срочно, напишите Кате."
+  exit 0
+fi
+if [ "$used_h" -ge "$hourly" ]; then
+  send "Давайте сделаем небольшую паузу, я отвечу на следующие сообщения через час."
   exit 0
 fi
 jq -cn --arg t "$text" --arg ts "$(date +%FT%T)" '{role:"user", text:$t, ts:$ts}' >> "$log"
@@ -37,10 +45,11 @@ jq -cn --arg t "$text" --arg ts "$(date +%FT%T)" '{role:"user", text:$t, ts:$ts}
 prompt=$(mktemp); {
   cat scout/user_chat_prompt.md
   for f in profile.md targets.md resume.txt resume_v2.md questions.md facts.md; do
+    [ "$f" = resume.txt ] && [ -s "$dir/resume_v2.md" ] && continue
     [ -s "$dir/$f" ] && printf '\n\n=== %s ===\n%s\n' "$f" "$(cat "$dir/$f")"
   done
   printf '\n\n=== Последние сообщения (старые сверху) ===\n'
-  tail -n 30 "$log" | jq -r '(if .role=="user" then "'"$name"'" else "Ты" end) + ": " + .text'
+  tail -n 20 "$log" | jq -r '(if .role=="user" then "'"$name"'" else "Ты" end) + ": " + .text'
   printf '\n\nОтветь на последнее сообщение %s.\n' "$name"
 } > "$prompt"
 
@@ -48,7 +57,7 @@ prompt=$(mktemp); {
 CLAUDE=$(command -v claude || { [ -x "$HOME/.local/bin/claude" ] && echo "$HOME/.local/bin/claude"; } || ls -t "$HOME"/Library/Application\ Support/Claude/claude-code/*/*/claude.app/Contents/MacOS/claude 2>/dev/null | head -1)
 work=$(mktemp -d)
 # no built-in tools, no MCP servers or claude.ai connectors (mail, calendar), no skills, nothing saved; 4-minute cap
-reply=$(cd "$work" && perl -e 'alarm shift; exec @ARGV' 240 "$CLAUDE" -p --tools "" --strict-mcp-config --mcp-config '{"mcpServers":{}}' \
+reply=$(cd "$work" && perl -e 'alarm shift; exec @ARGV' 240 "$CLAUDE" -p --model "$model" --tools "" --strict-mcp-config --mcp-config '{"mcpServers":{}}' \
   --disable-slash-commands --no-session-persistence < "$prompt" 2>>"$OLDPWD/scout/data/listener.log")
 rm -rf "$work" "$prompt"
 [ -z "$reply" ] && reply="Что-то пошло не так, я не смог ответить. Попробуйте ещё раз чуть позже."
