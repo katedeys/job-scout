@@ -36,7 +36,7 @@ jq -cn --arg t "$text" --arg ts "$(date +%FT%T)" '{role:"user", text:$t, ts:$ts}
 
 prompt=$(mktemp); {
   cat scout/user_chat_prompt.md
-  for f in profile.md targets.md resume.txt questions.md facts.md; do
+  for f in profile.md targets.md resume.txt resume_v2.md questions.md facts.md; do
     [ -s "$dir/$f" ] && printf '\n\n=== %s ===\n%s\n' "$f" "$(cat "$dir/$f")"
   done
   printf '\n\n=== Последние сообщения (старые сверху) ===\n'
