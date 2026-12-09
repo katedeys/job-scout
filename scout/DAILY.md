@@ -36,7 +36,7 @@ acquirer/scheme level (ISO 8583, terminals) unconfirmed — never claim these.
 
 **Search modes.** Read `data/mode.txt` at the start of every run: `dream` = 🎯 только мечта DE/AT, `support` = 🌿 режим поддержки (rules below), `active` or missing = ⚡ активный режим (steps 5, 7 and 8 as written). She switches in Telegram with /dream, /support, /active, /mode (handled by tg_listener.sh), or by asking Claude — then write the word into `data/mode.txt`. Show the current mode as the first line of every digest: "🎯 Только мечта DE/AT", "🌿 Режим поддержки" or "⚡ Активный режим". Travel mode and weekends override all of them.
 
-**🎯 Только мечта DE/AT (dream; since 09.12.2026 — the year strategy, `../private/strategy_v3.md`, has five goals and job search is not one of them).** Overrides steps 5, 7 and 8 more strictly than support mode:
+**🎯 Только мечта DE/AT (dream; since 09.12.2026 — the year strategy, `../private/strategy_v3.md`, has six goals and job search is not one of them).** Overrides steps 5, 7 and 8 more strictly than support mode:
 - Keep fetching, assessing and writing every kept role to the tracker silently.
 - A vacancy card only for a payments role in `dream_locations` (Germany, Austria) with score ≥ 9, verified live, posted ≤ 14 days ago: at most 2 a day, each with a cover letter, route by `feasibility` as usual (warm lane for visa-walled office roles). No fast lane, no country queues, no "➕ Ещё 10", no LinkedIn targets, no consulting-lead cards from step 8b (consulting goes into the day plan instead).
 - No application tasks in the day plan except for those dream cards. Replies, interview invites, offers and the watcher still come as before.
