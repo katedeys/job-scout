@@ -17,7 +17,7 @@ case "$act" in
   ua) answer "Читаю вакансию…"; mark "🔍 Разбираю"
       jq -cn --arg id "$id" --arg ts "$(date +%FT%T)" '{id:$id, action:"open", ts:$ts}' >> "$dir/digest_feedback.jsonl"
       f=$(mktemp)
-      { echo "Разбери, пожалуйста, вакансию из подборки:"; python3 -I scout/user_digest.py vacancy "$id" 2>/dev/null | head -c 9000; } > "$f"
+      { echo "Разбери, пожалуйста, вакансию из подборки:"; python3 -I scout/user_digest.py vacancy "$id" 2>/dev/null; } > "$f"
       exec scout/user_chat.sh "$chat" "$f" ;;
   *) answer ;;
 esac

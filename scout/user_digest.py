@@ -115,8 +115,8 @@ def vacancy(vid):
              or first(r'data-qa="vacancy-view-location"[^>]*>(.*?)</p>', p),
              first(r'data-qa="work-formats-text"[^>]*>(.*?)</(?:p|div)>', p)]
     desc = first(r'data-qa="vacancy-description"[^>]*>(.*?)</div>\s*</div>', p) or \
-        first(r'data-qa="vacancy-description"[^>]*>(.*)', p)[:5000]
-    print("\n".join(x for x in parts if x) + f"\n{HOST}/vacancy/{vid}\n\n" + desc[:5000])
+        first(r'data-qa="vacancy-description"[^>]*>(.*)', p)[:4000]
+    print("\n".join(x for x in parts if x) + f"\n{HOST}/vacancy/{vid}\n\n" + desc[:4000])
 
 
 if __name__ == "__main__":
