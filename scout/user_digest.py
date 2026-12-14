@@ -97,7 +97,8 @@ def pick(udir, dry):
         if s is not None:
             dup.add(key); ranked.append({**v, "score": s})
     ranked.sort(key=lambda v: -v["score"])
-    out = ranked[:cfg.get("n", 5)]
+    # better 2 good ones (or none, then the next cron day tries again) than 5 padded with filler
+    out = [v for v in ranked if v["score"] >= cfg.get("min_score", 0)][:cfg.get("n", 5)]
     if not dry:
         for v in out:
             seen[v["id"]] = str(date.today())
