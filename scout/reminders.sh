@@ -16,4 +16,4 @@ while IFS=$'\t' read -r days hm msg files; do
   [ -n "$files" ] && ( source ../secrets/telegram.env; IFS=','; for f in $files; do
     curl -s -K <(printf 'url = "https://api.telegram.org/bot%s/sendDocument"\n' "$TELEGRAM_BOT_TOKEN") --form-string "chat_id=$TELEGRAM_CHAT_ID" -F "document=@../$f" >/dev/null
   done )
-done < reminders.tsv
+done < <(awk 1 reminders.tsv data/reminders_chat.tsv 2>/dev/null)   # chat reminders: set from the bot by kate_chat.sh

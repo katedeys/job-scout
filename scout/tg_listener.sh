@@ -106,7 +106,17 @@ while true; do
       ./users_report.sh >> data/listener.log 2>&1
       continue
     fi
-    # A vacancy sent by Ekaterina: a link, /vac <link or text>, or a long pasted description
+    # Ekaterina's free text goes to Claude (kate_chat.sh). A vacancy goes to the queue: /vac <link or text>,
+    # or a bare link (a link with at most a few words around it). A pasted description without /vac goes to Claude,
+    # which sends it to the queue itself when it is a vacancy to review.
+    if [ -n "$text" ] && [[ "$text" != /* ]]; then
+      url=$(grep -oE 'https?://[^[:space:]]+' <<<"$text" | head -1)
+      if [ -z "$url" ] || [ $(( ${#text} - ${#url} )) -gt 60 ]; then
+        f=$(mktemp); printf '%s' "$text" > "$f"
+        ./kate_chat.sh "$f" >> data/listener.log 2>&1 &
+        continue
+      fi
+    fi
     if [ -n "$text" ] && [[ "$text" != /* || "$text" == /vac* ]]; then
       body=${text#/vac}
       url=$(grep -oE 'https?://[^[:space:]]+' <<<"$body" | head -1)
